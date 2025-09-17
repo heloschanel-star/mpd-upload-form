@@ -2,73 +2,114 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <title>Form Upload MPD</title>
-  <style>
-    body { font-family: Arial, sans-serif; background:#f8f9fa; margin:20px; }
-    .card { max-width:500px; margin:auto; background:white; padding:20px; border-radius:10px; box-shadow:0 2px 8px rgba(0,0,0,0.2); }
-    label { display:block; margin-top:10px; font-weight:bold; }
-    select, input, button { width:100%; padding:8px; margin-top:5px; border-radius:5px; border:1px solid #ccc; }
-    button { background:#007bff; color:white; border:none; cursor:pointer; margin-top:15px; }
-    button:hover { background:#0056b3; }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Upload Dokumen MPD</title>
+  <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body>
-  <div class="card">
-    <h2>📂 Form Upload MPD</h2>
-    <form id="uploadForm">
-      <label for="wilayah">Wilayah (MPD):</label>
-      <select id="wilayah" name="wilayah" required>
-        <option value="">-- Pilih Wilayah --</option>
-        <option value="MPD PADANG">MPD PADANG</option>
-        <option value="MPD PARIAMAN">MPD PARIAMAN</option>
-        <option value="MPD BUKITTINGGI">MPD BUKITTINGGI</option>
-        <option value="MPD SOLOK">MPD SOLOK</option>
-        <option value="MPD SIJUNJUNG">MPD SIJUNJUNG</option>
-      </select>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center">
+  <div class="bg-white p-6 rounded-2xl shadow-lg w-full max-w-md">
+    <h2 class="text-2xl font-bold text-center text-blue-700 mb-6">📂 Upload Dokumen MPD</h2>
+    
+    <form id="uploadForm" class="space-y-4">
+      <div>
+        <label class="block text-sm font-semibold">Wilayah (MPD)</label>
+        <select id="wilayah" class="w-full border rounded-lg p-2">
+          <option value="">-- Pilih Wilayah --</option>
+          <option value="MPD PADANG">MPD PADANG</option>
+          <option value="MPD PARIAMAN">MPD PARIAMAN</option>
+          <option value="MPD BUKITTINGGI">MPD BUKITTINGGI</option>
+          <option value="MPD SOLOK">MPD SOLOK</option>
+          <option value="MPD SIJUNJUNG">MPD SIJUNJUNG</option>
+        </select>
+      </div>
 
-      <label for="subWilayah">Sub Wilayah:</label>
-      <input type="text" id="subWilayah" name="subWilayah" placeholder="Masukkan Sub Wilayah" required>
+      <div>
+        <label class="block text-sm font-semibold">Subwilayah</label>
+        <select id="subWilayah" class="w-full border rounded-lg p-2">
+          <option value="">-- Pilih Subwilayah --</option>
+        </select>
+      </div>
 
-      <label for="bulan">Bulan:</label>
-      <select id="bulan" name="bulan" required>
-        <option value="">-- Pilih Bulan --</option>
-        <option>Januari</option>
-        <option>Februari</option>
-        <option>Maret</option>
-        <option>April</option>
-        <option>Mei</option>
-        <option>Juni</option>
-        <option>Juli</option>
-        <option>Agustus</option>
-        <option>September</option>
-        <option>Oktober</option>
-        <option>November</option>
-        <option>Desember</option>
-      </select>
+      <div>
+        <label class="block text-sm font-semibold">Bulan</label>
+        <select id="bulan" class="w-full border rounded-lg p-2">
+          <option>Januari</option><option>Februari</option><option>Maret</option>
+          <option>April</option><option>Mei</option><option>Juni</option>
+          <option>Juli</option><option>Agustus</option><option>September</option>
+          <option>Oktober</option><option>November</option><option>Desember</option>
+        </select>
+      </div>
 
-      <label for="file">Upload File:</label>
-      <input type="file" id="file" name="file" required>
+      <div>
+        <label class="block text-sm font-semibold">Upload File</label>
+        <input type="file" id="file" class="w-full border rounded-lg p-2" />
+      </div>
 
-      <button type="submit">Upload</button>
+      <button type="submit" class="w-full bg-blue-600 text-white p-3 rounded-lg font-semibold">
+        🚀 Upload
+      </button>
     </form>
-    <p id="result"></p>
+
+    <p id="status" class="text-center mt-4 text-gray-600 text-sm"></p>
   </div>
 
   <script>
-    document.getElementById("uploadForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const formData = new FormData(e.target);
+    const wilayahMap = {
+      "MPD PADANG": ["Kota Padang", "Kab Pesisir Selatan", "Kab Mentawai"],
+      "MPD PARIAMAN": ["Kota Pariaman", "Kab Padang Pariaman", "Kab Pasaman Barat"],
+      "MPD BUKITTINGGI": ["Kota Bukittinggi", "Kab Pasaman", "Kota Payakumbuh", "Kab 50 Kota", "Kota Padang Panjang", "Kab Tanah Datar"],
+      "MPD SOLOK": ["Kota Solok", "Kab Solok", "Kab Solok Selatan"],
+      "MPD SIJUNJUNG": ["Kota Sawahlunto", "Kab Sijunjung", "Kab Dhamasraya"]
+    };
 
-      try {
-        const response = await fetch("https://script.google.com/macros/s/AKfycby3UlDBXvsqL1LaZSQlQcrYpNBWVhUEBrPmps5m-vly7ajaF2ug-IMIdAIbtSCk_3yWEw/exec", {
-          method: "POST",
-          body: formData
-        });
-        const text = await response.text();
-        document.getElementById("result").innerText = text;
-      } catch (err) {
-        document.getElementById("result").innerText = "❌ Gagal upload: " + err;
+    // Ganti subwilayah sesuai wilayah
+    document.getElementById("wilayah").addEventListener("change", function() {
+      const subSelect = document.getElementById("subWilayah");
+      subSelect.innerHTML = "<option value=''>-- Pilih Subwilayah --</option>";
+      (wilayahMap[this.value] || []).forEach(sub => {
+        const opt = document.createElement("option");
+        opt.value = sub;
+        opt.textContent = sub;
+        subSelect.appendChild(opt);
+      });
+    });
+
+    // Upload file
+    document.getElementById("uploadForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const fileInput = document.getElementById("file").files[0];
+      if (!fileInput) {
+        document.getElementById("status").innerText = "❌ Pilih file dulu!";
+        return;
       }
+
+      const reader = new FileReader();
+      reader.onload = async function() {
+        const base64Data = reader.result.split(",")[1];
+
+        const payload = {
+          wilayah: document.getElementById("wilayah").value,
+          subWilayah: document.getElementById("subWilayah").value,
+          bulan: document.getElementById("bulan").value,
+          filename: fileInput.name,
+          mimetype: fileInput.type,
+          fileData: base64Data
+        };
+
+        document.getElementById("status").innerText = "⏳ Mengupload...";
+
+        try {
+          const response = await fetch("https://script.google.com/macros/s/AKfycby3UlDBXvsqL1LaZSQlQcrYpNBWVhUEBrPmps5m-vly7ajaF2ug-IMIdAIbtSCk_3yWEw/exec", { // ganti dengan URL Web App
+            method: "POST",
+            body: JSON.stringify(payload)
+          });
+          const result = await response.text();
+          document.getElementById("status").innerText = result;
+        } catch (err) {
+          document.getElementById("status").innerText = "❌ Error: " + err.message;
+        }
+      };
+      reader.readAsDataURL(fileInput);
     });
   </script>
 </body>
